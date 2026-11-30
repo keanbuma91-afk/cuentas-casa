@@ -7,7 +7,7 @@
    Si se dejan vacías, la app abre en MODO DEMOSTRACIÓN (datos solo en este navegador).
    ===================================================================== */
 window.CONFIG = {
-  SUPABASE_URL: "",
-  SUPABASE_ANON_KEY: "",
+  SUPABASE_URL: "https://oeplorwoufxflcdspinl.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_X-V5sqQk0fHLpB8iZW7-CQ_AVhuWw4L",
   NOMBRE_APP: "Cuentas de la casa",
 };
