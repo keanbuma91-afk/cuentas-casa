@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cuentas">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="img/icono-192.png">
+<link rel="apple-touch-icon" href="img/icono-180.png">
+<title>Cuentas de la casa</title>
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+<!-- ================= CARGANDO ================= -->
+<div id="pantallaCarga" class="cargando"><div class="rueda"></div>Cargando sus cuentas…</div>
+
+<!-- ================= LOGIN ================= -->
+<div id="pantallaLogin" class="login" hidden>
+  <div style="text-align:center;margin-bottom:18px"><img src="img/icono-192.png" alt="" width="84" height="84" style="border-radius:20px"></div>
+  <div class="card">
+    <h2>👋 ¡Hola!</h2>
+    <div class="muted" style="margin-bottom:14px">Entren con su correo y contraseña.</div>
+    <form id="formLogin">
+      <label class="field"><span>Correo</span><input type="email" id="lEmail" autocomplete="email" required></label>
+      <label class="field"><span>Contraseña</span><input type="password" id="lClave" autocomplete="current-password" required></label>
+      <button class="btn" type="submit" id="lBtn">Entrar</button>
+      <div class="error" id="lError"></div>
+    </form>
+    <button class="btn light small" id="lOlvide" style="margin-top:6px">Olvidé mi contraseña</button>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="pantallaApp" hidden>
+<div class="demo-band" id="bandaDemo" hidden>Modo demostración · los datos se guardan solo en este navegador</div>
+<header>
+  <small id="hogarNombre">Cuenta conjunta</small>
+  <div class="mesnav">
+    <button class="mesbtn" id="mesAnt" aria-label="Mes anterior">‹</button>
+    <h1 id="mesTitulo">—</h1>
+    <button class="mesbtn" id="mesSig" aria-label="Mes siguiente">›</button>
+  </div>
+  <span class="sync" id="sync"></span>
+  <button class="hbtn" id="hTema" aria-label="Cambiar colores">🎨</button>
+</header>
+
+<main>
+  <section class="view on" id="v-inicio">
+    <div id="hero"></div>
+    <div class="card" id="metaMini" hidden></div>
+    <h2>Lo que viene (7 días)</h2>
+    <div class="card" id="next7"></div>
+  </section>
+
+  <section class="view" id="v-pagos">
+    <div class="card"><b>¿Qué se paga con cada pago?</b>
+      <div class="muted">Cada vez que entra plata, aquí ven lo que hay que cubrir con ella hasta el siguiente pago. Cuando llegue el dinero, escriban cuánto llegó de verdad.</div></div>
+    <div id="pagosList"></div>
+  </section>
+
+  <section class="view" id="v-gastos">
+    <div class="card">
+      <b>¿En qué se fue la plata?</b>
+      <div class="muted" style="margin-bottom:12px">Suban los movimientos del banco y la app les dice qué se gastó de más cada semana.</div>
+      <div class="btns">
+        <button class="btn small" id="btnCsv">📄 Subir del banco</button>
+        <button class="btn small light" id="btnMano">✍️ Anotar gasto</button>
+      </div>
+      <input type="file" id="csv" accept=".csv,text/csv,.txt" multiple hidden>
+      <div class="muted" id="movCount" style="margin-top:10px;text-align:center"></div>
+    </div>
+    <div class="chips" id="semanas"></div>
+    <div id="semanaRes"></div>
+    <details><summary>¿Cómo saco el archivo del banco?</summary>
+      <ol class="steps">
+        <li>Entren a la <b>banca por internet</b> desde la computadora (es más fácil que en el celular).</li>
+        <li>Abran la cuenta y busquen <b>“Export”</b>, <b>“Download transactions”</b> o <b>“Exportar”</b>.</li>
+        <li>Elijan el formato <b>CSV</b>.</li>
+        <li>Toquen <b>“Subir del banco”</b> aquí y elijan ese archivo.</li>
+      </ol>
+      <p>Cada uno puede subir el archivo de su propia cuenta desde su teléfono. Si se sube el mismo archivo dos veces, no se duplica nada.</p>
+    </details>
+  </section>
+
+  <section class="view" id="v-meta"><div id="metaFull"></div></section>
+
+  <section class="view" id="v-mas">
+    <div class="card">
+      <div class="row"><span>Conectado como <b id="yoNombre">—</b></span><button class="btn light small" id="btnSalir" style="width:auto;padding:8px 16px">Salir</button></div>
+      <div class="note" id="yoEmail"></div>
+    </div>
+
+    <h2>📝 El plan del mes</h2>
+    <div class="card">
+      <div class="muted" style="margin-bottom:12px">Agregar, cambiar o borrar pagos del calendario, y preparar el mes siguiente.</div>
+      <div class="btns">
+        <button class="btn small" id="btnPlan">Editar el plan</button>
+        <button class="btn small light" id="btnMesSig">Crear mes siguiente</button>
+      </div>
+    </div>
+
+    <h2 id="tituloTemas">🎨 Colores de la app</h2>
+    <div class="card"><div class="temas" id="temas"></div></div>
+
+    <h2>🔔 Avisos en el teléfono</h2>
+    <div class="card">
+      <div class="muted" style="margin-bottom:6px">Mete los pagos del mes en el calendario del celular. Suena solo, aunque no abran la app.</div>
+      <label class="opt"><input type="checkbox" id="a2" checked> 2 días antes</label>
+      <label class="opt"><input type="checkbox" id="a1" checked> 1 día antes (9 am)</label>
+      <label class="opt"><input type="checkbox" id="a0" checked> El mismo día (8 am)</label>
+      <button class="btn" id="dl" style="margin-top:10px">📲 Descargar avisos del mes</button>
+      <ol class="steps" style="margin-top:10px">
+        <li><b>iPhone:</b> abran el archivo y toquen “Agregar todo”.</li>
+        <li><b>Android:</b> abran el archivo con Google Calendar y toquen “Importar”.</li>
+      </ol>
+    </div>
+
+    <h2>❓ Ayuda</h2>
+    <div class="card">
+      <div class="row"><span class="tag pagar">Pagar</span><span class="muted">Monto conocido</span></div>
+      <div class="row"><span class="tag apartar">Apartar</span><span class="muted">Aproximado: guarden esa plata</span></div>
+      <div class="row"><span class="tag entra">Entra</span><span class="muted">Dinero que debe llegar</span></div>
+      <div class="row"><span class="tag cuando">Ojo</span><span class="muted">Fecha importante, no es pago</span></div>
+    </div>
+    <details><summary>¿Cómo pongo la app en la pantalla del celular?</summary>
+      <p><b>iPhone:</b> en Safari, botón compartir (cuadrito con flecha ↑) → “Agregar a inicio”.<br><b>Android:</b> en Chrome, los 3 puntos ⋮ → “Agregar a pantalla principal”.</p></details>
+    <details><summary>¿Lo que marco lo ve mi pareja?</summary>
+      <p>Sí. Todo se guarda en la nube: lo que uno marca o sube, el otro lo ve en su teléfono al momento.</p></details>
+    <details><summary>¿Qué es el “saldo estimado”?</summary>
+      <p>Lo que debería haber en la cuenta conjunta si todo sale como el plan. Si escriben lo que llegó de verdad de cada pago, se recalcula.</p></details>
+    <details><summary>Descargar mis movimientos</summary>
+      <p>Baja un archivo con los movimientos del mes para abrirlo en Excel.</p>
+      <p><button class="btn light" id="btnExport">Descargar movimientos (CSV)</button></p></details>
+    <details><summary>Cambiar mi contraseña</summary>
+      <p><button class="btn light" id="btnClave">Cambiar contraseña</button></p></details>
+    <p class="muted" style="text-align:center" id="version">Montos en AUD</p>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-v="inicio"><span class="ic">🏠</span>Inicio</button>
+  <button data-v="pagos"><span class="ic">💵</span>Por pago</button>
+  <button data-v="gastos"><span class="ic">🧾</span>Gastos</button>
+  <button data-v="meta"><span class="ic">🎯</span>Meta</button>
+  <button data-v="mas"><span class="ic">☰</span>Más</button>
+</nav>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ================= HOJAS (ventanas que suben desde abajo) ================= -->
+<div class="overlay" id="welcome"><div class="sheet">
+  <h3 id="wTitulo">👋 ¡Hola!</h3>
+  <p class="muted" style="margin:0 0 6px">Así funciona:</p>
+  <ol class="steps">
+    <li><b>🏠 Inicio:</b> qué toca pagar hoy y estos días.</li>
+    <li><b>💵 Por pago:</b> qué se cubre con cada pago que les llega.</li>
+    <li><b>🧾 Gastos:</b> suban el archivo del banco y vean qué se gastó de más.</li>
+    <li><b>🎯 Meta:</b> cuánto falta de Amazon para cubrir el mes.</li>
+  </ol>
+  <p class="muted">Cuando paguen algo, toquen el cuadrito ☐ y se pone verde ✓.</p>
+  <button class="btn" id="wok">¡Entendido!</button>
+</div></div>
+
+<div class="overlay" id="manoSheet"><div class="sheet">
+  <h3>✍️ Anotar un gasto</h3>
+  <label class="field"><span>¿Cuánto?</span><input type="text" id="mMonto" inputmode="decimal" placeholder="Ej: 25,50"></label>
+  <label class="field"><span>¿En qué?</span><input type="text" id="mDesc" placeholder="Ej: Almuerzo, farmacia…"></label>
+  <label class="field"><span>¿Qué tipo de gasto?</span><select id="mCat"></select></label>
+  <label class="field"><span>¿Qué día?</span><input type="date" id="mFecha"></label>
+  <div class="btns" style="margin-top:14px"><button class="btn light" data-cerrar>Cancelar</button><button class="btn" id="mOk">Guardar</button></div>
+</div></div>
+
+<div class="overlay" id="planSheet"><div class="sheet">
+  <h3>📝 Plan de <span id="pMes"></span></h3>
+  <label class="field"><span>Saldo con el que empieza el mes (cuenta conjunta)</span><input type="text" inputmode="decimal" id="pSaldo"></label>
+  <button class="btn" id="pAgregar" style="margin:6px 0 12px">＋ Agregar al plan</button>
+  <div id="pLista"></div>
+  <button class="btn light" data-cerrar style="margin-top:14px">Listo</button>
+</div></div>
+
+<div class="overlay" id="partidaSheet"><div class="sheet">
+  <h3 id="eTitulo">Editar</h3>
+  <div class="grid2">
+    <label class="field"><span>Día</span><input type="number" id="eDia" min="1" max="31" inputmode="numeric"></label>
+    <label class="field"><span>Monto (AUD)</span><input type="text" id="eMonto" inputmode="decimal"></label>
+  </div>
+  <label class="field"><span>¿Qué es?</span><input type="text" id="eConcepto" placeholder="Ej: Renta"></label>
+  <div class="grid2">
+    <label class="field"><span>Tipo</span><select id="eTipo">
+      <option value="pagar">Pagar (monto fijo)</option><option value="apartar">Apartar (aprox.)</option>
+      <option value="entra">Entra (ingreso)</option><option value="ojo">Ojo (solo fecha)</option></select></label>
+    <label class="field"><span>Categoría</span><select id="eGrupo"></select></label>
+  </div>
+  <label class="field"><span>Nota (opcional)</span><input type="text" id="eNota" placeholder="Ej: COP 800.000"></label>
+  <div class="btns" style="margin-top:14px"><button class="btn light" data-cerrar>Cancelar</button><button class="btn" id="eOk">Guardar</button></div>
+  <button class="btn peligro small" id="eBorrar" style="margin-top:10px">Borrar del plan</button>
+</div></div>
+
+<div class="overlay" id="claveSheet"><div class="sheet">
+  <h3>🔑 Nueva contraseña</h3>
+  <label class="field"><span>Escriban la nueva contraseña (mínimo 8 letras o números)</span><input type="password" id="cClave" autocomplete="new-password"></label>
+  <div class="error" id="cError"></div>
+  <div class="btns" style="margin-top:10px"><button class="btn light" data-cerrar>Cancelar</button><button class="btn" id="cOk">Guardar</button></div>
+</div></div>
+
+<script src="js/config.js"></script>
+<script src="js/datos.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
