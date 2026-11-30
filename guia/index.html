@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f5c">
+<title>Guía de Cuentas de la casa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: amable, de juego de mesa, para gente sin experiencia en tecnología.
+   IDEA: un tablero de aventura con misiones, como un álbum de logros.
+   PICTURE: el teléfono con la app real, que cambia al tocar cada pestaña.
+   COLOUR and TYPE: verde de la app + rosa del ícono + crema; Baloo 2 títulos, Nunito texto.
+   LAYOUT: una columna en el celular; teléfono a la izquierda y explicación a la derecha en pantallas grandes. */
+:root{color-scheme:light dark;--titulo:"Baloo 2",Nunito,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --bg:light-dark(#f4f1ea,#13171a);--card:light-dark(#fff,#1d2327);--ink:light-dark(#1d2421,#eef1ef);--soft:light-dark(#5d6863,#a9b3ae);
+  --line:light-dark(#e3ded3,#2f383c);--green:light-dark(#1f6f5c,#5cc2a4);--green-d:#174f42;--green-bg:light-dark(#e3f1ec,#1d3a33);
+  --pink:light-dark(#c2185b,#f06a9f);--pink-bg:light-dark(#fbe2ec,#3d1d2b);--gold:#f2b134;--red:light-dark(#c0392b,#ff7b6e);--orange:light-dark(#b9640f,#f0a04b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--titulo);line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,5vw,42px)}
+h3{font-size:22px}
+p{margin:.4em 0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding:clamp(36px,6vw,72px) 0}
+.muted{color:var(--soft)}
+/* Cabecera */
+.hero{background:linear-gradient(160deg,#1f6f5c 0%,#174f42 70%);color:#fff;padding:calc(28px + env(safe-area-inset-top)) 0 34px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-80px;top:-60px;width:300px;height:300px;border-radius:50%;background:#c2185b;opacity:.25}
+.hero .wrap{position:relative;z-index:1}
+.hero .logo{display:flex;align-items:center;gap:12px;font-weight:800}
+.hero .logo img{width:48px;height:48px;border-radius:14px}
+.hero h1{font-size:clamp(36px,7vw,58px);margin:18px 0 8px}
+.hero p{font-size:19px;max-width:560px;opacity:.95}
+.jugadores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px;max-width:520px}
+.jug{border:3px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:20px;padding:14px;text-align:left;min-height:96px}
+.jug b{display:block;font-family:var(--titulo);font-size:24px}
+.jug small{opacity:.9;font-size:15px}
+.jug.on{background:#fff;color:var(--green-d);border-color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+/* Barra de puntos */
+.hud{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.hud .wrap{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px}
+.nivel{font-family:var(--titulo);font-weight:800;font-size:18px;white-space:nowrap}
+.xpbar{flex:1;height:14px;background:var(--line);border-radius:99px;overflow:hidden}
+.xpbar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--pink));border-radius:99px;transition:width .5s}
+.xp{font-weight:800;white-space:nowrap;font-size:16px}
+.secciones{display:flex;gap:8px;overflow-x:auto;padding:0 max(4vw,16px) 10px;max-width:1100px;margin:0 auto;scrollbar-width:none}
+.secciones a{flex:none;text-decoration:none;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:700;font-size:15px}
+/* Tarjetas */
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.intro{max-width:680px;margin:10px 0 24px;font-size:18px}
+.etiqueta{display:inline-block;background:var(--pink-bg);color:var(--pink);font-weight:800;font-size:14px;border-radius:99px;padding:3px 12px;margin-bottom:10px}
+/* Mapa: teléfono */
+.mapa{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.telefono{background:#111;border-radius:42px;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.25);position:sticky;top:120px}
+.telefono img{display:block;width:100%;border-radius:32px;aspect-ratio:390/844;object-fit:cover;object-position:top;background:#eee}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.tab{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:10px 4px;font-weight:800;font-size:14px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;justify-content:center}
+.tab .i{font-size:24px;line-height:1}
+.tab.on{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.tab.visto::after{content:"✓";font-size:12px;color:var(--green)}
+.pistas{list-style:none;padding:0;margin:14px 0 0}
+.pistas li{position:relative;padding:12px 0 12px 46px;border-top:1px solid var(--line)}
+.pistas li:first-child{border-top:none}
+.pistas li::before{content:attr(data-n);position:absolute;left:0;top:10px;width:32px;height:32px;border-radius:50%;background:var(--pink);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
+.mini{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.mini button{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 12px;font-weight:700;font-size:15px;color:var(--ink)}
+.mini button.on{border-color:var(--pink);color:var(--pink)}
+/* Misiones */
+.misiones{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.mision{display:flex;flex-direction:column;gap:10px;position:relative}
+.mision .num{font-family:var(--titulo);font-weight:800;color:var(--pink);font-size:15px}
+.mision h3{font-size:22px}
+.mision ol{margin:0;padding-left:22px}
+.mision ol li{margin:4px 0}
+.mision .pie{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:10px;border-top:1px dashed var(--line)}
+.premio{font-weight:800;color:var(--gold);white-space:nowrap}
+.hecho{border:none;background:var(--green);color:#fff;border-radius:14px;padding:12px 16px;font-weight:800;min-height:48px}
+.mision.ok{border-color:var(--green);background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,var(--green),var(--pink)) border-box;border:2px solid transparent}
+.mision.ok .hecho{background:var(--green-bg);color:var(--green)}
+.mision.jefe .num{color:var(--gold)}
+.ver{border:none;background:none;color:var(--green);font-weight:800;padding:0;text-decoration:underline;text-underline-offset:3px;align-self:flex-start;min-height:32px}
+.captura{display:none;border-radius:16px;overflow:hidden;border:1px solid var(--line);max-height:420px}
+.captura img{width:100%;display:block}
+.mision.abierta .captura{display:block}
+/* Simulador */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.pago-head{background:var(--green);color:#fff;border-radius:20px 20px 0 0;padding:18px}
+.pago-head .grande{font-family:var(--titulo);font-size:34px;font-weight:800}
+.pago-head label{font-size:15px;display:block;margin-top:8px}
+.pago-head input{margin-top:6px;width:160px;font-size:20px;font-weight:800;border-radius:12px;border:none;padding:10px 12px}
+.pago-body{background:var(--card);border:1px solid var(--line);border-top:none;border-radius:0 0 20px 20px;padding:6px 18px 16px}
+.fila{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.fila:first-child{border-top:none}
+.fila .cb{flex:none;width:46px;height:46px;border-radius:14px;border:3px solid var(--line);background:var(--card);color:#fff;font-size:24px;font-weight:800}
+.fila.ok .cb{background:var(--green);border-color:var(--green)}
+.fila.ok .txt{text-decoration:line-through;color:var(--soft)}
+.fila .txt{flex:1}
+.fila .txt small{display:block;color:var(--soft);font-size:13px}
+.fila .m{font-weight:800;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:1px 8px;margin-left:4px;vertical-align:middle}
+.tag.p{background:#fbe7e4;color:#c0392b}.tag.a{background:#fdf0e0;color:#b9640f}
+.resumen .r{display:flex;justify-content:space-between;gap:10px;padding:8px 0;font-size:18px}
+.resumen .r b{white-space:nowrap}
+.resumen .r.t{border-top:2px solid var(--line);margin-top:4px;padding-top:12px;font-size:20px}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.burbuja{background:var(--pink-bg);border-radius:18px;padding:14px 16px;margin-top:14px;font-weight:600}
+/* Meta */
+.metagrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.entrada{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.entrada:first-of-type{border-top:none}
+.entrada input{width:130px;font-size:18px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-align:right}
+.metabig{background:linear-gradient(135deg,#1f6f5c,#174f42);color:#fff;border-radius:22px;padding:22px}
+.metabig .num{font-family:var(--titulo);font-size:clamp(40px,8vw,56px);font-weight:800;line-height:1}
+.barra{height:16px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:14px}
+.barra span{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .4s}
+/* Semáforo */
+.semaforo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.luz{border-radius:20px;padding:18px;color:#fff;min-height:150px;border:none;text-align:left;font-size:17px}
+.luz b{font-family:var(--titulo);font-size:24px;display:block}
+.luz .atras{display:none}
+.luz.vuelta .frente{display:none}.luz.vuelta .atras{display:block}
+/* Retos */
+.reto{max-width:720px}
+.opciones{display:grid;gap:10px;margin-top:14px}
+.op{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:14px 16px;text-align:left;font-weight:700;min-height:56px}
+.op.bien{border-color:var(--green);background:var(--green-bg)}
+.op.mal{border-color:var(--red);background:light-dark(#fbe7e4,#3a1f1c)}
+.explica{margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--bg);display:none}
+.explica.on{display:block}
+.reto-pie{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px;flex-wrap:wrap}
+.btn{border:none;background:var(--green);color:#fff;border-radius:14px;padding:13px 20px;font-weight:800;min-height:48px}
+.btn.rosa{background:var(--pink)}
+.puntos-reto{font-weight:800;color:var(--soft)}
+/* Errores y glosario */
+details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 18px;margin-bottom:10px}
+summary{font-weight:800;padding:14px 0;cursor:pointer;font-size:18px}
+details p,details ol{margin:0 0 14px}
+.glosario{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.palabra b{font-family:var(--titulo);font-size:22px;color:var(--green);display:block}
+/* Final */
+.final{text-align:center;background:linear-gradient(160deg,#c2185b,#7b3fc4);color:#fff;border-radius:28px;padding:clamp(28px,5vw,48px)}
+.final .copa{font-size:72px;line-height:1}
+.final h2{color:#fff}
+.final .btn{background:#fff;color:#7b3fc4;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:16px;font-weight:800;opacity:0;transition:.3s;z-index:50;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.volver{display:inline-block;margin-top:14px;color:#fff;font-weight:800}
+canvas#confeti{position:fixed;inset:0;pointer-events:none;z-index:60}
+footer{padding:30px 0 50px;text-align:center;color:var(--soft);font-size:15px}
+@media(max-width:760px){
+  .mapa,.sim,.metagrid{grid-template-columns:minmax(0,1fr)}
+  .telefono{position:relative;top:0;max-width:300px;margin:0 auto}
+  .tab{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="logo"><img src="img/icono.png" alt="">Cuentas de la casa</div>
+    <h1>La aventura de las cuentas</h1>
+    <p>Aprendan a usar su app jugando. Cumplan misiones, ganen puntos y conviértanse en <b>Maestros de las cuentas</b>. Aquí pueden tocar todo: nada de lo que hagan en esta guía cambia sus datos reales.</p>
+    <div class="jugadores" role="group" aria-label="¿Quién está jugando?">
+      <button class="jug" data-jug="kevin"><b>Soy Kevin</b><small>Manejo el plan del mes y marco los pagos</small></button>
+      <button class="jug" data-jug="daniela"><b>Soy Daniela</b><small>Subo lo de mis cuentas y reviso</small></button>
+    </div>
+    <a class="volver" id="volverApp" href="../" hidden>← Volver a la app</a>
+  </div>
+</header>
+
+<div class="hud">
+  <div class="wrap">
+    <span class="nivel" id="nivel">Aprendiz</span>
+    <div class="xpbar" aria-hidden="true"><span id="xpbar"></span></div>
+    <span class="xp" id="xp">0 pts</span>
+  </div>
+  <nav class="secciones" aria-label="Secciones de la guía">
+    <a href="#mapa">🗺️ Mapa</a><a href="#misiones">🎯 Misiones</a><a href="#simulador">💵 Simulador</a>
+    <a href="#meta">🏆 Meta</a><a href="#colores">🚦 Colores</a><a href="#retos">❓ Retos</a><a href="#errores">🛟 Si algo falla</a><a href="#glosario">📖 Palabras</a>
+  </nav>
+</div>
+
+<main>
+  <!-- ===================== MAPA ===================== -->
+  <section class="band" id="mapa">
+    <div class="wrap">
+      <span class="etiqueta">Nivel 1 · Explorador</span>
+      <h2>El mapa de la app</h2>
+      <p class="intro">Abajo en la app hay 5 botones. Toquen cada uno aquí para ver qué hay adentro. Cada pestaña nueva que exploren suma <b>10 puntos</b>.</p>
+      <div class="mapa">
+        <div class="telefono"><img id="pantalla" src="img/03-inicio.jpg" alt="Pantalla de la app"></div>
+        <div>
+          <div class="tabs" role="tablist">
+            <button class="tab on" data-tab="inicio" role="tab"><span class="i">🏠</span>Inicio</button>
+            <button class="tab" data-tab="pagos" role="tab"><span class="i">💵</span>Por pago</button>
+            <button class="tab" data-tab="gastos" role="tab"><span class="i">🧾</span>Gastos</button>
+            <button class="tab" data-tab="meta" role="tab"><span class="i">🎯</span>Meta</button>
+            <button class="tab" data-tab="mas" role="tab"><span class="i">☰</span>Más</button>
+          </div>
+          <div class="card" id="tabInfo"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MISIONES ===================== -->
+  <section class="band" id="misiones" style="background:var(--card)">
+    <div class="wrap">
+      <span class="etiqueta">Nivel 2 · Misiones</span>
+      <h2 id="misionesTitulo">Sus misiones</h2>
+      <p class="intro" id="misionesIntro">Hagan cada misión en la app de verdad, con el teléfono en la mano. Cuando la terminen, toquen <b>“¡Hecho!”</b> para ganar los puntos.</p>
+      <div class="misiones" id="listaMisiones"></div>
+    </div>
+  </section>
+
+  <!-- ===================== SIMULADOR ===================== -->
+  <section class="band" id="simulador">
+    <div class="wrap">
+      <span class="etiqueta">Nivel 3 · Práctica sin miedo</span>
+      <h2>Simulador: ¿qué cubre este pago?</h2>
+      <p class="intro">Esta es la pestaña <b>💵 Por pago</b> del miércoles 2 de diciembre, con sus montos reales. Marquen los pagos y cambien lo que llegó de Amazon para ver qué pasa. Aquí pueden equivocarse todo lo que quieran: no cambia nada en la app.</p>
+      <div class="sim">
+        <div>
+          <div class="pago-head">
+            <div class="muted" style="color:#d5ece5">Miércoles 2 de diciembre</div>
+            <div class="grande">+<span id="simEntra">$850,00</span> Amazon</div>
+            <label for="simReal">¿Cuánto llegó de verdad?</label>
+            <input id="simReal" type="text" inputmode="decimal" value="850">
+          </div>
+          <div class="pago-body" id="simLista"></div>
+        </div>
+        <div>
+          <div class="card resumen" id="simResumen"></div>
+          <div class="burbuja" id="simConsejo"></div>
+          <button class="btn rosa" id="simReset" style="margin-top:14px">↺ Empezar de nuevo</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== META ===================== -->
+  <section class="band" id="meta" style="background:var(--card)">
+    <div class="wrap">
+      <span class="etiqueta">Nivel 4 · La meta de Amazon</span>
+      <h2>¿Cuánto tiene que entrar cada miércoles?</h2>
+      <p class="intro">La pestaña <b>🎯 Meta</b> hace esta cuenta sola: suma todo lo que hay que pagar en el mes, le resta lo que paga KEB y reparte lo que falta entre los miércoles que quedan. Prueben escribiendo lo que llegó.</p>
+      <div class="metagrid">
+        <div class="card">
+          <b>Lo que llegó de Amazon</b>
+          <div id="metaAmazon"></div>
+          <b style="display:block;margin-top:14px">Lo que pagó KEB</b>
+          <div id="metaKeb"></div>
+        </div>
+        <div>
+          <div class="metabig">
+            <div style="opacity:.9">Cada miércoles que queda deben entrar</div>
+            <div class="num" id="metaNum">$0</div>
+            <div id="metaTxt" style="opacity:.9;margin-top:6px"></div>
+            <div class="barra"><span id="metaBarra"></span></div>
+          </div>
+          <div class="card resumen" id="metaCuenta" style="margin-top:14px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== COLORES ===================== -->
+  <section class="band" id="colores">
+    <div class="wrap">
+      <span class="etiqueta">Nivel 5 · El semáforo</span>
+      <h2>Los colores les hablan</h2>
+      <p class="intro">En <b>🏠 Inicio</b> salen tarjetas de colores. Toquen cada una para voltearla y ver qué tienen que hacer.</p>
+      <div class="semaforo">
+        <button class="luz" style="background:#c0392b" data-luz><span class="frente"><b>🔴 Rojo</b>“HOY toca pagar” o “Se pasó la fecha”</span><span class="atras"><b>¡Ya!</b>Paguen hoy. Si ya lo pagaron, márquenlo con ✓ para que deje de salir.</span></button>
+        <button class="luz" style="background:#b9640f" data-luz><span class="frente"><b>🟠 Naranja</b>“En los próximos 3 días”</span><span class="atras"><b>Prepárense</b>Revisen que haya plata en la cuenta conjunta para esos pagos.</span></button>
+        <button class="luz" style="background:#1f6f5c" data-luz><span class="frente"><b>🟢 Verde</b>“Todo tranquilo”</span><span class="atras"><b>Relax</b>No hay nada urgente. Les muestra cuál es el próximo pago.</span></button>
+        <button class="luz" style="background:#2a5d8f" data-luz><span class="frente"><b>🔵 Azul</b>“El mes empieza…” o una fecha 📌</span><span class="atras"><b>Ojo</b>Es solo información: el saldo para arrancar el mes o una fecha importante. No es un pago.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== RETOS ===================== -->
+  <section class="band" id="retos" style="background:var(--card)">
+    <div class="wrap">
+      <span class="etiqueta">Nivel 6 · Retos</span>
+      <h2>¿Cuánto aprendieron?</h2>
+      <p class="intro">Cada respuesta correcta suma <b>15 puntos</b>. Si se equivocan, lean la explicación y sigan: no se pierde nada.</p>
+      <div class="card reto" id="reto"></div>
+    </div>
+  </section>
+
+  <!-- ===================== ERRORES ===================== -->
+  <section class="band" id="errores">
+    <div class="wrap">
+      <span class="etiqueta">Botiquín</span>
+      <h2>Si algo falla</h2>
+      <p class="intro">Lo que puede pasar y cómo arreglarlo en un minuto.</p>
+      <details><summary>Dice “Correo o contraseña incorrectos”</summary>
+        <ol><li>Borren los dos campos y escríbanlos a mano. A veces el teléfono pone la primera letra en mayúscula.</li>
+        <li>Toquen el 👁 para ver la contraseña que escribieron.</li>
+        <li>Si la olvidaron: escriban el correo y toquen <b>“¿Olvidaste tu contraseña?”</b>. Les llega un correo para crear una nueva.</li></ol></details>
+      <details><summary>Arriba sale “Modo demostración”</summary>
+        <p>El teléfono está mostrando una versión vieja guardada. Cierren la pestaña y ábranla otra vez. Si sigue, ábranla en una pestaña privada o pídanle ayuda a Sabik.</p></details>
+      <details><summary>Abrí el enlace desde WhatsApp y no deja descargar los avisos</summary>
+        <p>El navegador de WhatsApp no deja bajar archivos. Toquen los tres puntos o el botón de compartir y elijan <b>“Abrir en Safari”</b> o <b>“Abrir en Chrome”</b>.</p></details>
+      <details><summary>Sale “⚠️ No se guardó. Revisen el internet”</summary>
+        <p>El teléfono perdió la señal justo al guardar. Conéctense al wifi o a los datos y vuelvan a hacerlo. La app vuelve a mostrar lo que sí quedó guardado.</p></details>
+      <details><summary>Subí el archivo del banco y dice “No encontré movimientos”</summary>
+        <p>Revisen que sea el archivo <b>CSV</b> (no PDF). Si es CSV y sigue fallando, mándenselo a Sabik para ajustar la app a ese banco.</p></details>
+      <details><summary>La app adivinó mal el tipo de un gasto</summary>
+        <p>En <b>🧾 Gastos</b>, debajo del movimiento, cambien la lista al tipo correcto. La app aprende: la próxima vez lo pone sola.</p></details>
+      <details><summary>Me equivoqué al marcar un pago ✓</summary>
+        <p>Toquen el mismo cuadrito otra vez y se desmarca. No pasa nada.</p></details>
+      <details><summary>Lo que marcó mi pareja no me aparece</summary>
+        <p>Cierren la app y vuelvan a abrirla, o esperen unos segundos: se actualiza sola. Revisen que los dos tengan internet.</p></details>
+    </div>
+  </section>
+
+  <!-- ===================== GLOSARIO ===================== -->
+  <section class="band" id="glosario" style="background:var(--card)">
+    <div class="wrap">
+      <span class="etiqueta">Diccionario</span>
+      <h2>Palabras de la app</h2>
+      <p class="intro">Si una palabra no se entiende, búsquenla aquí.</p>
+      <div class="glosario">
+        <div class="card palabra"><b>Pagar</b>Un pago con monto fijo y conocido, como la renta.</div>
+        <div class="card palabra"><b>Apartar</b>Plata que hay que guardar, pero el monto es aproximado, como el petrol o la luz.</div>
+        <div class="card palabra"><b>Entra</b>Dinero que debe llegar: Amazon o KEB.</div>
+        <div class="card palabra"><b>📌 Ojo</b>Una fecha importante que no es un pago, como un festivo.</div>
+        <div class="card palabra"><b>Saldo estimado</b>Lo que debería haber en la cuenta conjunta ese día si todo sale como el plan.</div>
+        <div class="card palabra"><b>Por pago</b>Lo que se cubre con cada plata que llega, hasta el siguiente pago.</div>
+        <div class="card palabra"><b>Fuera del plan</b>Gastos que no estaban en el calendario: comida fuera, imprevistos u otros.</div>
+        <div class="card palabra"><b>Meta</b>Lo que tiene que entrar de Amazon cada miércoles para cubrir el mes.</div>
+        <div class="card palabra"><b>CSV</b>El archivo de movimientos que da el banco. Se sube en 🧾 Gastos.</div>
+        <div class="card palabra"><b>Plan del mes</b>La lista de todos los pagos e ingresos del mes. Se cambia en ☰ Más.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="final" id="final">
+        <div class="copa" id="copa">🏆</div>
+        <h2 id="finalTitulo">¿Llegarán a Maestros de las cuentas?</h2>
+        <p id="finalTxt">Completen misiones, el simulador y los retos para llenar la barra.</p>
+        <button class="btn" id="reiniciar">Jugar otra vez desde cero</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>Guía de Cuentas de la casa · Las pantallas de 🧾 Gastos usan movimientos de ejemplo.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<canvas id="confeti"></canvas>
+
+<script>
+{
+/* ---------- Estado guardado en este teléfono ---------- */
+const KEY = "guia-cuentas-v1";
+let E = { jug: "kevin", xp: {}, retoI: 0 };
+try { const g = JSON.parse(localStorage.getItem(KEY) || "null"); if (g) E = Object.assign(E, g); } catch (e) {}
+const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(E)); } catch (e) {} };
+const $ = (id) => document.getElementById(id);
+const money = (n) => { const [e, c] = Math.abs(n).toFixed(2).split("."); return (n < -0.004 ? "−" : "") + "$" + e.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + c; };
+const num = (s) => { let t = String(s).replace(/[$\s]/g, ""); if (/,\d{1,2}$/.test(t)) t = t.replace(/\./g, "").replace(",", "."); else t = t.replace(/,/g, ""); const n = parseFloat(t); return isNaN(n) ? null : n; };
+let toastT; function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2600); }
+
+/* Si la guía se abre desde la app, mostrar el botón para volver */
+if (/\/guia\/?/.test(location.pathname) && !/claude/.test(location.hostname)) $("volverApp").hidden = false;
+
+/* ---------- Puntos y niveles ---------- */
+const NIVELES = [[0, "Aprendiz"], [80, "Organizado"], [200, "Experto"], [340, "Maestro de las cuentas"]];
+function ganar(id, pts, msg){
+  if (E.xp[id]) return false;
+  E.xp[id] = pts; guardar(); pintarHUD();
+  toast(`+${pts} puntos${msg ? " · " + msg : ""}`);
+  return true;
+}
+function total(){ return Object.values(E.xp).reduce((s, v) => s + v, 0); }
+function maximo(){ return 50 + MIS[E.jug].reduce((s, m) => s + (m.jefe ? 40 : 20), 0) + 30 + 20 + RETOS.length * 15; }
+function pintarHUD(){
+  const t = total(), m = maximo();
+  let n = NIVELES[0][1]; NIVELES.forEach(([p, nom]) => { if (t >= Math.round(p * m / 340)) n = nom; });
+  const antes = $("nivel").textContent;
+  $("nivel").textContent = (t >= m ? "👑 " : "⭐ ") + n;
+  $("xp").textContent = `${t} / ${m} pts`;
+  $("xpbar").style.width = Math.min(100, t / m * 100) + "%";
+  if (antes && !antes.includes(n) && t > 0) { toast("¡Subieron de nivel! Ahora son " + n); confeti(60); }
+  const fin = t >= m;
+  $("copa").textContent = fin ? "👑" : "🏆";
+  $("finalTitulo").textContent = fin ? `¡${E.jug === "kevin" ? "Kevin" : "Daniela"}, ya eres Maestro de las cuentas!` : "¿Llegarán a Maestros de las cuentas?";
+  $("finalTxt").textContent = fin ? "Completaron toda la guía. Ya saben usar la app de punta a punta." : `Llevan ${t} de ${m} puntos. Completen misiones, el simulador y los retos para llenar la barra.`;
+  if (fin && !E.celebrado) { E.celebrado = true; guardar(); confeti(200); }
+}
+
+/* ---------- Jugador ---------- */
+function ponerJugador(j){
+  E.jug = j; guardar();
+  document.querySelectorAll(".jug").forEach((b) => b.classList.toggle("on", b.dataset.jug === j));
+  $("misionesTitulo").textContent = j === "kevin" ? "Las misiones de Kevin" : "Las misiones de Daniela";
+  pintarMisiones(); pintarHUD();
+}
+document.querySelectorAll(".jug").forEach((b) => b.onclick = () => { ponerJugador(b.dataset.jug); toast(b.dataset.jug === "kevin" ? "¡Hola, Kevin! 👋" : "¡Hola, Daniela! 👋"); });
+
+/* ---------- Mapa ---------- */
+const TABS = {
+  inicio: { img: "03-inicio.jpg", t: "🏠 Inicio: lo urgente", p: [
+    "Arriba salen tarjetas de colores: rojo es <b>hoy</b> o atrasado, naranja son los <b>próximos 3 días</b>.",
+    "La tarjeta 🎯 dice cuánto tiene que entrar de Amazon cada miércoles.",
+    "Abajo, <b>Lo que viene</b>: todo lo de los próximos 7 días. Se puede marcar ✓ desde ahí."] },
+  pagos: { img: "04-pagos.jpg", extra: [["Arriba", "04-pagos.jpg"], ["El resumen", "05-pagos-resumen.jpg"]], t: "💵 Por pago: el corazón de la app", p: [
+    "Cada tarjeta verde es una plata que entra: Amazon o KEB.",
+    "Debajo están los pagos que hay que cubrir con esa plata hasta el siguiente pago.",
+    "Cuando llegue la plata, escriban en <b>“¿Cuánto llegó de verdad?”</b> el monto real.",
+    "Al final de cada tarjeta dice si <b>sobra</b> o si hay que usar lo que había en la cuenta."] },
+  gastos: { img: "06-gastos.jpg", extra: [["Arriba", "06-gastos.jpg"], ["La tabla", "07-gastos-tabla.jpg"], ["Movimientos", "08-gastos-movs.jpg"]], t: "🧾 Gastos: ¿en qué se fue la plata?", p: [
+    "<b>📄 Subir del banco</b>: suben el archivo CSV que da el banco. <b>✍️ Anotar gasto</b>: para algo pagado en efectivo.",
+    "Elijan la semana con los botones (1–6 dic, 7–13 dic…).",
+    "La tabla compara el <b>plan</b> con lo <b>real</b>. Lo rojo es lo que se gastó de más.",
+    "Si un gasto quedó en el tipo equivocado, cámbienlo en la lista de abajo. 🗑 lo borra."] },
+  meta: { img: "09-meta.jpg", t: "🎯 Meta: el reto de Amazon", p: [
+    "El número grande es lo que tiene que entrar cada miércoles que queda.",
+    "<b>Cómo sale la cuenta</b>: todo lo del mes, menos KEB, menos lo que ya entró de Amazon.",
+    "Escriban cada miércoles lo que llegó y la meta se recalcula sola."] },
+  mas: { img: "10-mas.jpg", extra: [["Arriba", "10-mas.jpg"], ["Colores y avisos", "11-temas.jpg"], ["Editar el plan", "12-plan.jpg"]], t: "☰ Más: los ajustes", p: [
+    "<b>Editar el plan</b>: agregar, cambiar o borrar pagos del mes.",
+    "<b>Crear mes siguiente</b>: copia el mes para armar el próximo.",
+    "<b>🎨 Colores</b>, <b>🔔 Avisos</b> al calendario del teléfono y <b>Cambiar mi contraseña</b>.",
+    "Las flechas ‹ › junto al nombre del mes, arriba, sirven para ver otros meses."] },
+};
+function verTab(k){
+  const T = TABS[k];
+  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === k));
+  $("pantalla").src = "img/" + T.img;
+  $("tabInfo").innerHTML = `<h3>${T.t}</h3><ul class="pistas">${T.p.map((x, i) => `<li data-n="${i + 1}">${x}</li>`).join("")}</ul>`
+    + (T.extra ? `<div class="mini">${T.extra.map(([n, f], i) => `<button data-img="${f}" class="${i === 0 ? "on" : ""}">${n}</button>`).join("")}</div>` : "");
+  E["tab_" + k] = 1; document.querySelector(`.tab[data-tab="${k}"]`).classList.add("visto");
+  ganar("tab_" + k, 10, "Explorador");
+}
+document.querySelectorAll(".tab").forEach((b) => b.onclick = () => verTab(b.dataset.tab));
+$("tabInfo").addEventListener("click", (e) => { const b = e.target.closest("[data-img]"); if (!b) return;
+  $("pantalla").src = "img/" + b.dataset.img; $("tabInfo").querySelectorAll("[data-img]").forEach((x) => x.classList.toggle("on", x === b)); });
+Object.keys(TABS).forEach((k) => { if (E.xp["tab_" + k]) document.querySelector(`.tab[data-tab="${k}"]`).classList.add("visto"); });
+(function(){ const T = TABS.inicio; $("tabInfo").innerHTML = `<h3>${T.t}</h3><ul class="pistas">${T.p.map((x, i) => `<li data-n="${i + 1}">${x}</li>`).join("")}</ul><p class="muted" style="margin-top:12px">👉 Toquen las otras pestañas.</p>`; })();
+
+/* ---------- Misiones ---------- */
+const COMUNES = [
+  { id: "entrar", t: "Entrar a la app", img: "01-login.jpg", s: ["Abran el enlace en <b>Safari</b> (iPhone) o <b>Chrome</b> (Android), no dentro de WhatsApp.", "Escriban su correo y la contraseña que les dio Sabik.", "Toquen <b>Entrar</b>. Sale un saludo con su nombre: toquen <b>¡Entendido!</b>"] },
+  { id: "clave", t: "Poner su propia contraseña", img: "10-mas.jpg", s: ["Toquen <b>☰ Más</b> abajo a la derecha.", "Bajen hasta <b>Cambiar mi contraseña</b> y ábranlo.", "Escriban una nueva (mínimo 8 letras o números) y toquen <b>Guardar</b>."] },
+  { id: "instalar", t: "Ponerla en la pantalla del teléfono", img: "03-inicio.jpg", s: ["<b>iPhone:</b> en Safari, toquen el botón compartir (cuadrito con flecha ↑) → <b>Agregar a inicio</b>.", "<b>Android:</b> en Chrome, los 3 puntos ⋮ → <b>Agregar a pantalla principal</b>.", "Desde ahora ábranla siempre desde ese ícono."] },
+  { id: "color", t: "Elegir su color", img: "11-temas.jpg", s: ["Toquen el botón <b>🎨</b> arriba a la derecha.", "Elijan Verde, Rosado, Morado, Rosa y morado, Azul o Noche.", "Cada teléfono puede tener su propio color."] },
+  { id: "avisos", t: "Que el teléfono les avise", img: "11-temas.jpg", s: ["En <b>☰ Más → 🔔 Avisos</b>, dejen marcados los avisos que quieran.", "Toquen <b>📲 Descargar avisos del mes</b>.", "Abran el archivo: en iPhone <b>Agregar todo</b>, en Android <b>Importar</b> con Google Calendar.", "Esto se hace una vez por mes."] },
+];
+const MIS = {
+  kevin: COMUNES.concat([
+    { id: "marcar", t: "Marcar un pago", img: "04-pagos.jpg", s: ["Vayan a <b>💵 Por pago</b>.", "Cuando paguen algo, toquen el <b>cuadrito ☐</b> de al lado: se pone verde ✓.", "Debajo sale “Lo marcó Kevin”, y Daniela lo ve en su teléfono.", "¿Se equivocaron? Toquen otra vez y se desmarca."] },
+    { id: "llego", t: "Escribir lo que llegó", img: "05-pagos-resumen.jpg", s: ["Cuando llegue la plata de Amazon o KEB, vayan a <b>💵 Por pago</b>.", "En la tarjeta verde, en <b>¿Cuánto llegó de verdad?</b>, escriban el monto real.", "Todo se recalcula: lo que sobra, el saldo y la meta."] },
+    { id: "banco", t: "Subir el archivo del banco", img: "06-gastos.jpg", s: ["Desde la banca por internet, bajen los movimientos en formato <b>CSV</b>.", "En <b>🧾 Gastos</b> toquen <b>📄 Subir del banco</b> y elijan el archivo.", "Si lo suben dos veces no se duplica nada."] },
+    { id: "categoria", t: "Corregir un gasto", img: "08-gastos-movs.jpg", s: ["En <b>🧾 Gastos</b>, bajen a <b>Movimientos de la semana</b>.", "Si uno quedó mal (por ejemplo, la farmacia como “Otro”), cambien la lista a <b>⚡ Imprevisto</b>.", "La app aprende y la próxima vez lo pone sola."] },
+    { id: "mano", t: "Anotar un gasto en efectivo", img: "14-mano.jpg", s: ["En <b>🧾 Gastos</b> toquen <b>✍️ Anotar gasto</b>.", "Escriban cuánto, en qué, el tipo y el día.", "Toquen <b>Guardar</b>."] },
+    { id: "meta", t: "Revisar la meta de Amazon", img: "09-meta.jpg", s: ["Vayan a <b>🎯 Meta</b>.", "Miren cuánto tiene que entrar cada miércoles que queda.", "Escriban lo que llegó cada miércoles para que la meta se ajuste."] },
+    { id: "plan", t: "Cambiar algo del plan", img: "13-editar.jpg", s: ["<b>☰ Más → Editar el plan</b>.", "Toquen un pago para cambiar el día, el monto o la nota, o toquen <b>＋ Agregar al plan</b>.", "Para quitar algo: tóquenlo → <b>Borrar del plan</b> → toquen otra vez para confirmar."] },
+    { id: "mes", jefe: true, t: "Jefe final: crear enero", img: "12-plan.jpg", s: ["Con la app en diciembre, vayan a <b>☰ Más → Crear mes siguiente</b> y toquen dos veces.", "Lo semanal (Amazon, renta, peajes) cae solo en los mismos días de la semana.", "Revisen en <b>Editar el plan</b>: los pagos de KEB a los jueves que tocan, y borren las cuotas que ya terminaron.", "Descarguen otra vez los avisos, ahora de enero."] },
+  ]),
+  daniela: COMUNES.concat([
+    { id: "inicio", t: "Ver qué toca pagar", img: "03-inicio.jpg", s: ["Abran la app: en <b>🏠 Inicio</b> salen los pagos de hoy y de los próximos días.", "Rojo es hoy o atrasado; naranja, los próximos 3 días.", "Toquen <b>💵 Por pago</b> para ver qué se cubre con cada plata que entra."] },
+    { id: "banco", t: "Subir lo de sus cuentas", img: "06-gastos.jpg", s: ["Desde la banca por internet, bajen los movimientos de su cuenta en formato <b>CSV</b>.", "En <b>🧾 Gastos</b> toquen <b>📄 Subir del banco</b> y elijan el archivo.", "Kevin lo ve al instante en su teléfono, con “subió Daniela”."] },
+    { id: "categoria", t: "Corregir un gasto", img: "08-gastos-movs.jpg", s: ["En <b>🧾 Gastos</b>, bajen a <b>Movimientos de la semana</b>.", "Si uno quedó en el tipo equivocado, cambien la lista.", "La app aprende y la próxima vez lo pone sola."] },
+    { id: "mano", t: "Anotar un gasto en efectivo", img: "14-mano.jpg", s: ["En <b>🧾 Gastos</b> toquen <b>✍️ Anotar gasto</b>.", "Escriban cuánto, en qué, el tipo y el día.", "Toquen <b>Guardar</b>."] },
+    { id: "semana", t: "Ver si se gastó de más", img: "07-gastos-tabla.jpg", s: ["En <b>🧾 Gastos</b>, elijan la semana con los botones de arriba.", "En la tabla, lo que sale en <b>rojo</b> es lo que se pasó del plan.", "Arriba, la tarjeta naranja suma lo que estuvo <b>fuera del plan</b>."] },
+    { id: "marcar", jefe: true, t: "Jefe final: marcar un pago", img: "04-pagos.jpg", s: ["Cuando paguen algo, en <b>💵 Por pago</b> toquen el cuadrito ☐.", "Debajo sale “Lo marcó Daniela” y Kevin lo ve en su teléfono.", "Ahora los dos están sincronizados. ¡Lo lograron!"] },
+  ]),
+};
+function pintarMisiones(){
+  const L = MIS[E.jug];
+  $("listaMisiones").innerHTML = L.map((m, i) => {
+    const ok = !!E.xp["m_" + E.jug + "_" + m.id];
+    return `<article class="card mision ${ok ? "ok" : ""} ${m.jefe ? "jefe" : ""}" data-m="${m.id}">
+      <span class="num">${m.jefe ? "👑 MISIÓN FINAL" : "MISIÓN " + (i + 1)}</span>
+      <h3>${m.t}</h3>
+      <ol>${m.s.map((x) => `<li>${x}</li>`).join("")}</ol>
+      <button class="ver" data-ver>📱 Ver cómo se ve</button>
+      <div class="captura"><img loading="lazy" src="img/${m.img}" alt="Captura: ${m.t}"></div>
+      <div class="pie"><span class="premio">⭐ ${m.jefe ? 40 : 20} pts</span>
+        <button class="hecho" data-hecho>${ok ? "✓ Completada" : "¡Hecho!"}</button></div></article>`;
+  }).join("");
+}
+$("listaMisiones").addEventListener("click", (e) => {
+  const card = e.target.closest(".mision"); if (!card) return;
+  if (e.target.closest("[data-ver]")) { card.classList.toggle("abierta"); e.target.closest("[data-ver]").textContent = card.classList.contains("abierta") ? "🙈 Ocultar" : "📱 Ver cómo se ve"; return; }
+  if (e.target.closest("[data-hecho]")) {
+    const m = MIS[E.jug].find((x) => x.id === card.dataset.m), id = "m_" + E.jug + "_" + m.id;
+    if (E.xp[id]) { delete E.xp[id]; guardar(); pintarMisiones(); pintarHUD(); toast("Misión desmarcada"); return; }
+    ganar(id, m.jefe ? 40 : 20, m.jefe ? "¡Venciste al jefe final! 👑" : "Misión cumplida"); if (m.jefe) confeti(120);
+    pintarMisiones();
+  }
+});
+
+/* ---------- Simulador "Por pago" (datos reales del 2 al 8 de diciembre) ---------- */
+const SALDO_INI = 1635.91;
+const SIM = [
+  [2, "Petrol", 100, "a"], [2, "Peajes", 100, "a"], [2, "Tarjeta Colombia", 41.46, "a"], [2, "StepPay Puma", 36.65, "p"],
+  [3, "Tarjeta de crédito Kevin", 198.71, "a"], [3, "Cooperativa familiar", 481.91, "a"], [3, "StepPay BP", 27.88, "p"],
+  [5, "Petrol", 100, "a"], [6, "Natación", 117.6, "a"], [7, "Renta", 701.5, "p"], [8, "Petrol", 100, "a"]];
+const DIAS = { 2: "Miércoles 2", 3: "Jueves 3", 5: "Sábado 5", 6: "Domingo 6", 7: "Lunes 7", 8: "Martes 8" };
+let simHechos = new Set();
+function pintarSim(){
+  const entra = Math.max(0, num($("simReal").value) || 0);
+  $("simEntra").textContent = money(entra);
+  $("simLista").innerHTML = SIM.map((x, i) => `<div class="fila ${simHechos.has(i) ? "ok" : ""}">
+    <button class="cb" data-sim="${i}" aria-label="Marcar ${x[1]}">${simHechos.has(i) ? "✓" : ""}</button>
+    <div class="txt"><b>${x[1]}</b><span class="tag ${x[3]}">${x[3] === "p" ? "Pagar" : "Apartar"}</span><small>${DIAS[x[0]]}</small></div>
+    <div class="m">−${money(x[2])}</div></div>`).join("");
+  const tot = SIM.reduce((s, x) => s + x[2], 0), dif = entra - tot, fin = SALDO_INI + dif;
+  const pagado = SIM.filter((x, i) => simHechos.has(i)).reduce((s, x) => s + x[2], 0);
+  $("simResumen").innerHTML = `<div class="r"><span>Entra</span><b class="pos">+${money(entra)}</b></div>
+    <div class="r"><span>Hay que cubrir</span><b class="neg">−${money(tot)}</b></div>
+    <div class="r t"><span>${dif >= 0 ? "Sobra para lo siguiente" : "Se completa con lo que había"}</span><b class="${dif >= 0 ? "pos" : "neg"}">${money(dif)}</b></div>
+    <div class="r"><span class="muted">En la cuenta el martes 8</span><b class="${fin < 0 ? "neg" : ""}">${money(fin)}</b></div>
+    <div class="r"><span class="muted">Ya marcado</span><b>${simHechos.size} de ${SIM.length} · ${money(pagado)}</b></div>`;
+  let c;
+  if (fin < 0) c = "😬 Con esa plata no alcanza: la cuenta quedaría en negativo antes del siguiente pago. Por eso la meta de Amazon es importante.";
+  else if (dif < 0) c = `💡 Amazon solo no alcanza para esta semana: faltan ${money(-dif)}. Se cubre con lo que ya había en la cuenta (${money(SALDO_INI)}).`;
+  else c = `🎉 ¡Alcanza y sobran ${money(dif)} para el siguiente pago!`;
+  if (simHechos.size === SIM.length) c = "🏅 ¡Marcaron todo! Así se ve en la app: cada ✓ tachado y “todo marcado”. " + c;
+  $("simConsejo").textContent = c;
+  if (simHechos.size === SIM.length && ganar("sim", 30, "Simulador completado")) confeti(80);
+}
+$("simLista").addEventListener("click", (e) => { const b = e.target.closest("[data-sim]"); if (!b) return; const i = +b.dataset.sim; simHechos.has(i) ? simHechos.delete(i) : simHechos.add(i); pintarSim(); });
+$("simReal").addEventListener("input", pintarSim);
+$("simReset").onclick = () => { simHechos = new Set(); $("simReal").value = "850"; pintarSim(); toast("Simulador reiniciado"); };
+
+/* ---------- Calculadora de la meta ---------- */
+const TOTAL_MES = 8284.56, KEB_EST = 2051;
+const MIE = ["Miércoles 2", "Miércoles 9", "Miércoles 16", "Miércoles 23", "Miércoles 30"];
+$("metaAmazon").innerHTML = MIE.map((d, i) => `<div class="entrada"><label for="am${i}">${d}</label><input id="am${i}" data-am inputmode="decimal" placeholder="Aún no"></div>`).join("");
+$("metaKeb").innerHTML = ["Jueves 10", "Jueves 24"].map((d, i) => `<div class="entrada"><label for="kb${i}">${d}</label><input id="kb${i}" data-kb inputmode="decimal" placeholder="${KEB_EST} (est.)"></div>`).join("");
+let metaTocada = false;
+function pintarMeta(){
+  const am = [...document.querySelectorAll("[data-am]")].map((i) => num(i.value));
+  const kb = [...document.querySelectorAll("[data-kb]")].map((i) => num(i.value));
+  const keb = kb.reduce((s, v) => s + (v == null ? KEB_EST : v), 0);
+  const ya = am.reduce((s, v) => s + (v || 0), 0);
+  const quedan = am.filter((v) => v == null).length;
+  const necesario = Math.max(0, TOTAL_MES - keb), falta = Math.max(0, necesario - ya);
+  const por = quedan ? Math.ceil(falta / quedan * 100) / 100 : 0;
+  $("metaNum").textContent = quedan ? money(por) : (falta > 0 ? "Faltaron " + money(falta) : "¡Cumplida! ✅");
+  $("metaTxt").textContent = quedan ? `Quedan ${quedan} miércoles · faltan ${money(falta)} en total` : "Ya pasaron todos los miércoles del mes";
+  $("metaBarra").style.width = Math.min(100, necesario ? ya / necesario * 100 : 100) + "%";
+  $("metaCuenta").innerHTML = `<div class="r"><span>Pagos y reservas del mes</span><b>${money(TOTAL_MES)}</b></div>
+    <div class="r"><span>Menos KEB</span><b class="pos">−${money(keb)}</b></div>
+    <div class="r t"><span>Amazon tiene que aportar</span><b>${money(necesario)}</b></div>
+    <div class="r"><span>Ya entró de Amazon</span><b class="pos">−${money(ya)}</b></div>
+    <div class="r t"><span>Falta</span><b class="neg">${money(falta)}</b></div>`;
+  if (metaTocada && am.some((v) => v != null)) ganar("meta", 20, "Entienden la meta");
+}
+document.addEventListener("input", (e) => { if (e.target.matches("[data-am],[data-kb]")) { metaTocada = true; pintarMeta(); } });
+
+/* ---------- Semáforo ---------- */
+document.querySelectorAll("[data-luz]").forEach((b) => b.onclick = () => b.classList.toggle("vuelta"));
+
+/* ---------- Retos ---------- */
+const RETOS = [
+  { q: "Pagaron la renta. ¿Qué hacen en la app?", o: ["Nada, la app se da cuenta sola", "Tocan el cuadrito ☐ al lado de la renta para que quede ✓", "La borran del plan"], c: 1, e: "Se marca con ✓. Así deja de salir en rojo y su pareja ve “Lo marcó…”. Borrarla quitaría la renta del plan del mes." },
+  { q: "En Inicio sale una tarjeta NARANJA. ¿Qué significa?", o: ["Que se pasó la fecha", "Que hay pagos en los próximos 3 días", "Que gastaron de más"], c: 1, e: "Naranja es “prepárense”: hay pagos en los próximos 3 días. Rojo es hoy o atrasado." },
+  { q: "¿Qué diferencia hay entre “Pagar” y “Apartar”?", o: ["Ninguna", "Pagar es un monto fijo; Apartar es plata que se guarda y el monto es aproximado", "Apartar es un ingreso"], c: 1, e: "Pagar es un monto conocido, como la renta. Apartar es plata aproximada que hay que guardar, como el petrol." },
+  { q: "Llegaron $812,40 de Amazon en vez de $850. ¿Dónde lo escriben?", o: ["En ☰ Más → Editar el plan", "En 💵 Por pago, en “¿Cuánto llegó de verdad?”", "No hace falta escribirlo"], c: 1, e: "En la tarjeta verde de ese pago. Así se recalculan el saldo, lo que sobra y la meta. El plan se deja igual." },
+  { q: "La app puso a “Chemist Warehouse” como “Otro gasto” y fue un imprevisto. ¿Qué hacen?", o: ["Lo borran", "Cambian la lista a ⚡ Imprevisto y la app lo aprende", "Lo dejan así"], c: 1, e: "Se cambia el tipo en la lista. La próxima vez que aparezca, la app lo pone sola como Imprevisto." },
+  { q: "Subieron el mismo archivo del banco dos veces. ¿Qué pasa?", o: ["Los gastos salen duplicados", "Nada, la app no repite los movimientos", "Se borra todo"], c: 1, e: "La app reconoce los movimientos que ya estaban y no los duplica." },
+  { q: "¿Dónde ven cuánto tiene que entrar de Amazon cada miércoles?", o: ["En 🎯 Meta (y también en la tarjeta de Inicio)", "En 🧾 Gastos", "En ☰ Más"], c: 0, e: "La pestaña 🎯 Meta hace la cuenta; Inicio muestra un resumen con la barra de progreso." },
+  { q: "Abrieron la app desde WhatsApp y no se descargan los avisos. ¿Qué hacen?", o: ["Esperan a mañana", "La abren en Safari o Chrome", "Borran la app"], c: 1, e: "El navegador de WhatsApp no deja bajar archivos. Hay que abrir el enlace en Safari o Chrome." },
+];
+let retoRespondido = false;
+function pintarReto(){
+  const i = Math.min(E.retoI, RETOS.length), aciertos = RETOS.filter((r, k) => E.xp["reto" + k]).length;
+  if (i >= RETOS.length) {
+    $("reto").innerHTML = `<h3>🎉 ¡Terminaron los retos!</h3><p>Acertaron <b>${aciertos} de ${RETOS.length}</b>.</p>
+      <div class="reto-pie"><span></span><button class="btn" data-otra>Volver a intentar</button></div>`; return;
+  }
+  const R = RETOS[i]; retoRespondido = false;
+  $("reto").innerHTML = `<div class="puntos-reto">Reto ${i + 1} de ${RETOS.length}</div><h3 style="margin-top:6px">${R.q}</h3>
+    <div class="opciones">${R.o.map((o, k) => `<button class="op" data-op="${k}">${o}</button>`).join("")}</div>
+    <div class="explica" id="explica"></div>
+    <div class="reto-pie"><span class="puntos-reto">Aciertos: ${aciertos}</span><button class="btn" data-sig hidden>Siguiente →</button></div>`;
+}
+$("reto").addEventListener("click", (e) => {
+  const op = e.target.closest("[data-op]");
+  if (op && !retoRespondido) {
+    retoRespondido = true; const i = E.retoI, R = RETOS[i], k = +op.dataset.op;
+    $("reto").querySelectorAll("[data-op]").forEach((b) => { if (+b.dataset.op === R.c) b.classList.add("bien"); });
+    if (k === R.c) { ganar("reto" + i, 15, "¡Correcto!"); } else { op.classList.add("mal"); toast("Casi. Lean la explicación 👇"); }
+    $("explica").innerHTML = (k === R.c ? "✅ " : "💡 ") + R.e; $("explica").classList.add("on");
+    $("reto").querySelector("[data-sig]").hidden = false; return;
+  }
+  if (e.target.closest("[data-sig]")) { E.retoI++; guardar(); pintarReto(); return; }
+  if (e.target.closest("[data-otra]")) { E.retoI = 0; RETOS.forEach((r, k) => delete E.xp["reto" + k]); guardar(); pintarHUD(); pintarReto(); }
+});
+
+/* ---------- Reiniciar ---------- */
+let armado = false;
+$("reiniciar").onclick = () => {
+  if (!armado) { armado = true; $("reiniciar").textContent = "¿Seguro? Toquen otra vez"; setTimeout(() => { armado = false; $("reiniciar").textContent = "Jugar otra vez desde cero"; }, 4000); return; }
+  E = { jug: E.jug, xp: {}, retoI: 0 }; guardar(); simHechos = new Set();
+  document.querySelectorAll(".tab").forEach((b) => b.classList.remove("visto"));
+  document.querySelectorAll("[data-am],[data-kb]").forEach((i) => (i.value = ""));
+  ponerJugador(E.jug); pintarSim(); pintarMeta(); pintarReto(); $("reiniciar").textContent = "Jugar otra vez desde cero"; armado = false;
+  toast("¡A empezar de nuevo!");
+};
+
+/* ---------- Confeti ---------- */
+function confeti(n){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = $("confeti"), cx = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ["#1f6f5c", "#c2185b", "#f2b134", "#7b3fc4", "#5cc2a4"];
+  const P = Array.from({ length: n }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .3, vx: (Math.random() - .5) * 4, vy: 2 + Math.random() * 4, r: 4 + Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6 }));
+  let t = 0;
+  (function anim(){ cx.clearRect(0, 0, cv.width, cv.height);
+    P.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vy += .05; p.a += .1; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); cx.restore(); });
+    if (++t < 180) requestAnimationFrame(anim); else cx.clearRect(0, 0, cv.width, cv.height); })();
+}
+
+/* ---------- Arranque ---------- */
+ponerJugador(E.jug); pintarSim(); pintarMeta(); pintarReto(); pintarHUD();
+}
+</script>
+</body>
+</html>
