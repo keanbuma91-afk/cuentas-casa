@@ -610,6 +610,8 @@ function errorLogin(e) {
   if (/invalid login|invalid credentials/i.test(m)) return "Correo o contraseña incorrectos.";
   if (/email not confirmed/i.test(m)) return "Falta confirmar el correo.";
   if (/fetch|network/i.test(m)) return "Sin conexión a internet.";
+  if (/permission denied|42501/i.test(m)) return "Entró, pero la base de datos no da permiso para leer. Falta correr la parte de “Permisos” de 1-esquema.sql.";
+  if (/does not exist|42P01|PGRST/i.test(m)) return "Entró, pero faltan tablas en la base de datos. Corran 1-esquema.sql.";
   return "No se pudo entrar. Intenten otra vez.";
 }
 async function entrarApp(yo) {
@@ -631,8 +633,16 @@ async function arrancar() {
   try { DB = await window.Datos.iniciar(); }
   catch (e) { console.error(e); $("pantallaCarga").innerHTML = "⚠️ No se pudo conectar. Revisen el internet y vuelvan a abrir la app."; return; }
   DB.alCambiarSesion((ev) => { if (ev === "PASSWORD_RECOVERY") abrir("claveSheet"); });
+  $("lVer").onclick = () => {
+    const c = $("lClave"), ver = c.type === "password";
+    c.type = ver ? "text" : "password"; $("lVer").classList.toggle("on", ver);
+    $("lVer").setAttribute("aria-label", ver ? "Ocultar contraseña" : "Mostrar contraseña"); c.focus();
+  };
   $("formLogin").onsubmit = async (e) => {
-    e.preventDefault(); $("lError").textContent = ""; $("lBtn").disabled = true; $("lBtn").textContent = "Entrando…";
+    e.preventDefault(); $("lError").textContent = "";
+    if (!$("lEmail").value.trim()) { $("lError").textContent = "Escriban su correo."; return $("lEmail").focus(); }
+    if (!$("lClave").value) { $("lError").textContent = "Escriban su contraseña."; return $("lClave").focus(); }
+    $("lBtn").disabled = true; $("lBtn").textContent = "Entrando…";
     try { await entrarApp(await DB.entrar($("lEmail").value.trim(), $("lClave").value)); }
     catch (err) { $("lError").textContent = errorLogin(err); }
     finally { $("lBtn").disabled = false; $("lBtn").textContent = "Entrar"; }
