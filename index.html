@@ -20,17 +20,25 @@
 
 <!-- ================= LOGIN ================= -->
 <div id="pantallaLogin" class="login" hidden>
-  <div style="text-align:center;margin-bottom:18px"><img src="img/icono-192.png" alt="" width="84" height="84" style="border-radius:20px"></div>
-  <div class="card">
-    <h2>👋 ¡Hola!</h2>
-    <div class="muted" style="margin-bottom:14px">Entren con su correo y contraseña.</div>
-    <form id="formLogin">
-      <label class="field"><span>Correo</span><input type="email" id="lEmail" autocomplete="email" required></label>
-      <label class="field"><span>Contraseña</span><input type="password" id="lClave" autocomplete="current-password" required></label>
+  <div class="login-caja">
+    <div class="login-marca">
+      <img src="img/icono-192.png" alt="" width="72" height="72">
+      <h1>Cuentas de la casa</h1>
+      <p>Pagos, gastos y metas del mes, en un solo lugar.</p>
+    </div>
+    <form id="formLogin" class="login-form" novalidate>
+      <h2>Iniciar sesión</h2>
+      <label class="campo" for="lEmail">Correo</label>
+      <input type="email" id="lEmail" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="tucorreo@gmail.com" required>
+      <label class="campo" for="lClave">Contraseña</label>
+      <div class="clave-wrap">
+        <input type="password" id="lClave" autocomplete="current-password" placeholder="Tu contraseña" required>
+        <button type="button" class="ver-clave" id="lVer" aria-label="Mostrar contraseña">👁</button>
+      </div>
+      <div class="error" id="lError" role="alert"></div>
       <button class="btn" type="submit" id="lBtn">Entrar</button>
-      <div class="error" id="lError"></div>
+      <button type="button" class="link" id="lOlvide">¿Olvidaste tu contraseña?</button>
     </form>
-    <button class="btn light small" id="lOlvide" style="margin-top:6px">Olvidé mi contraseña</button>
   </div>
 </div>
 
