@@ -591,11 +591,22 @@ function conectarEventos() {
   };
   $("btnExport").onclick = async () => toast((await descargar(`movimientos-${nombreMes(S.mes)}-${S.mes.anio}.csv`, exportarCSV(), "text/csv")) ? "✓ Descargado" : "No se pudo descargar");
   $("btnSalir").onclick = async () => { await DB.salir(); location.reload(); };
-  $("btnClave").onclick = () => abrir("claveSheet");
+  $("btnClave").onclick = () => abrirClave(false);
   $("cOk").onclick = async () => {
-    const c = $("cClave").value; if (c.length < 8) { $("cError").textContent = "Mínimo 8 letras o números"; return; }
-    try { await DB.cambiarClave(c); cerrar("claveSheet"); $("cClave").value = ""; $("cError").textContent = ""; toast("✓ Contraseña cambiada"); }
-    catch (e) { $("cError").textContent = "No se pudo cambiar. Intenten otra vez."; }
+    const c = $("cClave").value, c2 = $("cClave2").value;
+    if (c.length < 8) { $("cError").textContent = "Mínimo 8 letras o números."; return; }
+    if (c !== c2) { $("cError").textContent = "Las dos contraseñas no son iguales."; return; }
+    $("cOk").disabled = true; $("cOk").textContent = "Guardando…";
+    try {
+      await DB.cambiarClave(c); cerrar("claveSheet"); $("cClave").value = $("cClave2").value = ""; $("cError").textContent = "";
+      toast("✓ Contraseña cambiada. Ya pueden usarla.");
+      if (S.recuperando) { S.recuperando = false; if (!S.yo) { const yo = await DB.sesion(); if (yo) await entrarApp(yo); } }
+    } catch (e) {
+      const m = String((e && e.message) || e);
+      $("cError").textContent = /same|different from the old/i.test(m) ? "Usen una contraseña distinta a la anterior."
+        : /session|jwt|expired/i.test(m) ? "El enlace venció. Pidan otro con “¿Olvidaste tu contraseña?”."
+        : /weak|at least/i.test(m) ? "Esa contraseña es muy fácil. Usen una más larga." : "No se pudo cambiar. Intenten otra vez.";
+    } finally { $("cOk").disabled = false; $("cOk").textContent = "Guardar"; }
   };
   $("wok").onclick = () => { cerrar("welcome"); try { localStorage.setItem("cuentas-bienvenida", "1"); } catch (e) {} };
   /* Al volver a la app, traer lo nuevo */
@@ -603,6 +614,20 @@ function conectarEventos() {
 }
 
 /* ========================= 7. ARRANQUE ========================= */
+function abrirClave(recuperando) {
+  $("cTitulo").textContent = recuperando ? "🔑 Creen su nueva contraseña" : "🔑 Nueva contraseña";
+  $("cTexto").textContent = recuperando ? "Llegaron desde el correo. Escriban una contraseña nueva (mínimo 8 letras o números) y toquen Guardar." : "Mínimo 8 letras o números.";
+  $("cError").textContent = ""; abrir("claveSheet"); setTimeout(() => $("cClave").focus(), 150);
+}
+/* Lee lo que trae el enlace del correo (#type=recovery o un error) antes de que se borre */
+function leerEnlaceCorreo() {
+  const h = new URLSearchParams(location.hash.replace(/^#/, "")), q = new URLSearchParams(location.search);
+  const tipo = h.get("type") || q.get("type");
+  const error = h.get("error_code") || h.get("error") || q.get("error_code") || q.get("error");
+  const desc = h.get("error_description") || q.get("error_description") || "";
+  return { recuperacion: tipo === "recovery", error: error ? (error + " " + desc) : "" };
+}
+function limpiarEnlace() { try { const u = new URL(location.href); ["error", "error_code", "error_description", "type", "code"].forEach((k) => u.searchParams.delete(k)); history.replaceState(null, "", u.pathname + u.search); } catch (e) {} }
 function mostrar(p) { ["pantallaCarga", "pantallaLogin", "pantallaApp"].forEach((id) => ($(id).hidden = id !== p)); }
 function errorLogin(e) {
   const m = String((e && e.message) || e);
@@ -632,7 +657,9 @@ async function arrancar() {
   conectarEventos();
   try { DB = await window.Datos.iniciar(); }
   catch (e) { console.error(e); $("pantallaCarga").innerHTML = "⚠️ No se pudo conectar. Revisen el internet y vuelvan a abrir la app."; return; }
-  DB.alCambiarSesion((ev) => { if (ev === "PASSWORD_RECOVERY") abrir("claveSheet"); });
+  const enlace = leerEnlaceCorreo();
+  if (enlace.recuperacion) S.recuperando = true;
+  DB.alCambiarSesion((ev) => { if (ev === "PASSWORD_RECOVERY") { S.recuperando = true; abrirClave(true); } });
   $("lVer").onclick = () => {
     const c = $("lClave"), ver = c.type === "password";
     c.type = ver ? "text" : "password"; $("lVer").classList.toggle("on", ver);
@@ -649,11 +676,27 @@ async function arrancar() {
   };
   $("lOlvide").onclick = async () => {
     const em = $("lEmail").value.trim(); if (!em) { $("lError").textContent = "Escriban su correo arriba primero."; return; }
-    try { await DB.recuperarClave(em); $("lError").textContent = ""; toast("📧 Revisen su correo para crear una nueva contraseña"); }
-    catch (err) { $("lError").textContent = "No se pudo enviar el correo. Intenten en un rato."; }
+    $("lOlvide").disabled = true;
+    try {
+      await DB.recuperarClave(em); $("lError").textContent = "";
+      $("lError").innerHTML = `<span style="color:var(--green)">📧 Si ${esc(em)} está registrado, le llegó un correo con un enlace. Ábranlo en este mismo teléfono. Revisen también “Spam”.</span>`;
+    } catch (err) {
+      const m = String((err && err.message) || err);
+      $("lError").textContent = /rate limit|too many|seconds/i.test(m) ? "Ya se mandó un correo hace poco. Esperen unos minutos y vuelvan a intentar."
+        : /not authorized|not allowed/i.test(m) ? "El servidor de correo todavía no está configurado. Avísenle a Sabik."
+        : /fetch|network/i.test(m) ? "Sin conexión a internet." : "No se pudo enviar el correo. Intenten en un rato.";
+    } finally { $("lOlvide").disabled = false; }
   };
-  try { const yo = await DB.sesion(); if (yo) return await entrarApp(yo); }
-  catch (e) { console.error(e); if (String(e.message) === "SIN_HOGAR") $("lError").textContent = errorLogin(e); }
+  try {
+    const yo = await DB.sesion();
+    if (yo) { limpiarEnlace(); await entrarApp(yo); if (S.recuperando) abrirClave(true); return; }
+  } catch (e) { console.error(e); if (String(e.message) === "SIN_HOGAR") $("lError").textContent = errorLogin(e); }
+  if (enlace.error) {
+    $("lError").textContent = /expired|otp_expired|invalid/i.test(enlace.error)
+      ? "Ese enlace ya venció o ya se usó. Escriban su correo y toquen otra vez “¿Olvidaste tu contraseña?”."
+      : "El enlace del correo no funcionó. Pidan uno nuevo con “¿Olvidaste tu contraseña?”.";
+    limpiarEnlace();
+  }
   mostrar("pantallaLogin");
 }
 arrancar();
