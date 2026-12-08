@@ -217,8 +217,10 @@
 </div></div>
 
 <div class="overlay" id="claveSheet"><div class="sheet">
-  <h3>🔑 Nueva contraseña</h3>
-  <label class="field"><span>Escriban la nueva contraseña (mínimo 8 letras o números)</span><input type="password" id="cClave" autocomplete="new-password"></label>
+  <h3 id="cTitulo">🔑 Nueva contraseña</h3>
+  <p class="muted" id="cTexto" style="margin:0 0 6px">Mínimo 8 letras o números.</p>
+  <label class="field"><span>Nueva contraseña</span><input type="password" id="cClave" autocomplete="new-password"></label>
+  <label class="field"><span>Repítanla</span><input type="password" id="cClave2" autocomplete="new-password"></label>
   <div class="error" id="cError"></div>
   <div class="btns" style="margin-top:10px"><button class="btn light" data-cerrar>Cancelar</button><button class="btn" id="cOk">Guardar</button></div>
 </div></div>
